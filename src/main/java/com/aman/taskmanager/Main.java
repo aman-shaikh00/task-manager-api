@@ -1,5 +1,6 @@
 package com.aman.taskmanager;
 
+import com.aman.taskmanager.model.Priority;
 import com.aman.taskmanager.model.Task;
 
 public class Main {
@@ -11,7 +12,7 @@ public class Main {
 
         Task t1 = new Task(1L, "Install JDK and Maven");
         Task t2 = new Task(2L, "Set up Git and GitHub");
-        Task t3 = new Task(3L, "Create first Maven project");
+        Task t3 = new Task(3L, "Create first Maven project", Priority.HIGH);
 
         t1.markCompleted();
         t2.markCompleted();
