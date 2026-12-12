@@ -8,6 +8,7 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("=== Task Manager API ===");
         System.out.println("Phase 0 setup complete.");
+        System.out.println("Welcome, Aman! Ready to learn.");
         System.out.println();
 
         Task t1 = new Task(1L, "Install JDK and Maven");
