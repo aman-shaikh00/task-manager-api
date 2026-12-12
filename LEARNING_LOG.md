@@ -41,3 +41,43 @@
 - branch, checkout, feature branch, pull request, diff, merge, squash, review, base branch, compare branch, merge commit
 
 **Next:** Phase 0 wrap-up + Phase 1 (Core Java deep dive).
+
+
+
+
+
+
+
+## Day 5 — Phase 0: Git Power Commands & Self-Test
+
+**New commands learned:**
+
+- `git diff` — see unstaged changes
+- `git diff --staged` — see staged changes (what will be committed)
+- `git stash` — park in-progress work
+- `git stash pop` — recover stashed work
+- `git restore <file>` — discard unstaged changes
+- `git revert <hash>` — undo a commit safely (creates a counter-commit)
+- `git log --oneline --graph --all` — visual branch history
+- `git log --author="name"` — commits by author
+- `git log -S "search-string"` — find commits where code changed
+- `git log --follow <file>` — history of a file across renames
+
+**Key insight:** `git reset` deletes history; `git revert` adds to history. Use `revert` on pushed commits. Always.
+
+**Retrospective (Phase 0):**
+
+What worked well:
+1. Daily English recordings — 5 recordings already, voice confidence improving
+2. Committing every day — GitHub repo has 6+ commits in 5 days
+3. The step-by-step format prevented me from skipping fundamentals
+
+What was hard:
+1. [Your honest answer — e.g., "IntelliJ Maven integration confused me at first"]
+2. [Your honest answer — e.g., "Remembering to check `git status` before commit"]
+
+What I'd change for Phase 1:
+1. [Your answer — e.g., "Set a 2-hour focused block per day without phone"]
+2. [Your answer — e.g., "Write down every new word in a vocab file"]
+
+**Next:** Phase 1 — Core Java Deep Dive (OOP, Collections, Exceptions, Streams, Records, Generics).
