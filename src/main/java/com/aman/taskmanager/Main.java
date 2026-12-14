@@ -29,5 +29,6 @@ public class Main {
 
         System.out.println();
         System.out.printf("Progress: %d of 3 tasks completed.%n", completed);
+        System.out.println("t1 created at: " + t1.getCreatedAt());
     }
 }
