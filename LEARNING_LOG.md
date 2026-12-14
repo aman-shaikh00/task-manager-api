@@ -81,3 +81,40 @@ What I'd change for Phase 1:
 2. [Your answer — e.g., "Write down every new word in a vocab file"]
 
 **Next:** Phase 1 — Core Java Deep Dive (OOP, Collections, Exceptions, Streams, Records, Generics).
+
+
+
+
+
+
+
+## Day 6 — Phase 1, Module 1.1: Encapsulation & Inheritance
+
+**Concepts:**
+- Encapsulation = private fields + validation + invariants preserved
+- Bad encapsulation = private + dumb getters/setters (equivalent to public)
+- Access modifier matrix: private / package-private / protected / public
+- Inheritance = "is-a" relationship, not code reuse
+- Constructor chaining: super() runs before child initializes
+- Method overriding rules: covariant returns, narrower exceptions only, @Override
+- final classes/methods — security + lock behavior
+- LSP violation preview: Square extends Rectangle — classic trap
+- Composition vs inheritance preview: has-a vs is-a
+
+**Built:**
+- `BaseEntity` abstract class (id, createdAt) — real inheritance in the project
+- `Task` refactored to extend `BaseEntity` — getId() and getCreatedAt() inherited
+- `setTitle` validation — invariant enforcement
+- Shape/Rectangle/Square LSP demo — ran, observed violation, fixed by siblings, deleted
+
+**English recording:** `day-06-encapsulation-inheritance.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+invariant, validation, encapsulation, access modifier, inheritance, is-a relationship,
+superclass, subclass, constructor chaining, method overriding, covariant return type,
+final class, final method, LSP, Liskov Substitution Principle, composition, has-a relationship
+
+**Next:** Module 1.2 — Polymorphism Deep Dive.
