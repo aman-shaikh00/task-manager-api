@@ -1,12 +1,7 @@
 package com.aman.taskmanager.model;
 
-/**
- * Represents a single task in the task manager.
- * This is a simple starting point — Phase 1 will expand it.
- */
-public class Task {
+public class Task extends BaseEntity {
 
-    private Long id;
     private String title;
     private boolean completed;
     private Priority priority;
@@ -16,16 +11,31 @@ public class Task {
     }
 
     public Task(Long id, String title, Priority priority) {
-        this.id = id;
+        super(id);   // ← BaseEntity validates id, sets createdAt
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("title must not be blank");
+        }
+        if (title.length() > 200) {
+            throw new IllegalArgumentException("title too long (max 200 chars)");
+        }
         this.title = title;
         this.completed = false;
         this.priority = (priority == null) ? Priority.MEDIUM : priority;
     }
 
-    public Long getId() { return id; }
     public String getTitle() { return title; }
     public boolean isCompleted() { return completed; }
     public Priority getPriority() { return priority; }
+
+    public void setTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("title must not be blank");
+        }
+        if (title.length() > 200) {
+            throw new IllegalArgumentException("title too long (max 200 chars)");
+        }
+        this.title = title;
+    }
 
     public void setPriority(Priority priority) {
         this.priority = (priority == null) ? Priority.MEDIUM : priority;
@@ -37,10 +47,11 @@ public class Task {
 
     @Override
     public String toString() {
-        return "Task{id=" + id
+        return "Task{id=" + getId()
                 + ", title='" + title + '\''
                 + ", priority=" + priority
                 + ", completed=" + completed
+                + ", createdAt=" + getCreatedAt()
                 + '}';
     }
 }
