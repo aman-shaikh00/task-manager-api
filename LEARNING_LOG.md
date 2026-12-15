@@ -85,6 +85,42 @@ What I'd change for Phase 1:
 
 
 
+## Day 7 — Phase 1, Module 1.2: Polymorphism
+
+**Concepts:**
+- Compile-time polymorphism — method overloading (different params, same name)
+- Runtime polymorphism — method overriding (dynamic dispatch)
+- Overloading rules: params differ; return type alone NOT enough
+- Overriding rules: same signature, covariant returns, wider access, narrower exceptions, @Override
+- Dynamic dispatch: compile against reference, run against object
+- `instanceof` chain = smell — indicates missing polymorphism
+- Polymorphic collection — the killer use case: `List<Notifier>` handles all subtypes
+
+**Built:**
+- `Notifier` interface + `ConsoleNotifier`, `LoggingNotifier`, `EmailNotifierStub`
+- `TaskFormatter` with 4 overloads
+- Demonstrated extension without modification — added 3rd notifier, loop unchanged
+- Saw reference-vs-object trap: `Notifier n = new LoggingNotifier(); n.notify...` → LoggingNotifier's implementation runs
+- Built a temporary instanceof chain — observed it, deleted it as bad practice
+
+**English recording:** `day-07-polymorphism.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+polymorphism, compile-time polymorphism, method overloading, runtime polymorphism,
+method overriding, dynamic dispatch, virtual method table, covariant return type,
+instanceof, polymorphic collection, extension without modification, Open-Closed Principle
+
+**Next:** Module 1.3 — Abstraction: Interfaces vs Abstract Classes.
+
+
+
+
+
+
+
 
 
 
