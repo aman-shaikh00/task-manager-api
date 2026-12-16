@@ -118,6 +118,19 @@ instanceof, polymorphic collection, extension without modification, Open-Closed 
 
 
 
+### Decision Analysis — Interfaces vs Abstract Classes in task-manager-api
+
+| Type | Kind | Why chosen | Interview defense |
+|------|------|-----------|-------------------|
+| `Identifiable` | Interface | Pure contract — "anything with an ID" | No state needed; capabilities can be added to any class; allows multiple inheritance of type |
+| `Notifier` | Interface | Pure contract — "can notify" | Different notification mechanisms can be added without coupling; capability-based |
+| `BaseEntity` | Abstract class | Shared state (`id`, `createdAt`) + constructor validation | Instance state is required; can't be an interface because interfaces can't hold state; single inheritance is fine since all entities share id + createdAt |
+| `Task` | Concrete class | Extends `BaseEntity`, gets contract for free | Real entity, instantiable |
+
+**Rule I'm applying:** "Can-do" capabilities → interface. "Is-a" identity + shared state → abstract class.
+
+
+
 
 
 

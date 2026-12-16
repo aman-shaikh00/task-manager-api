@@ -1,12 +1,12 @@
 package com.aman.taskmanager;
 
+import com.aman.taskmanager.model.Priority;
+import com.aman.taskmanager.model.Task;
 import com.aman.taskmanager.notification.ConsoleNotifier;
 import com.aman.taskmanager.notification.EmailNotifierStub;
 import com.aman.taskmanager.notification.LoggingNotifier;
 import com.aman.taskmanager.notification.Notifier;
 import com.aman.taskmanager.util.TaskFormatter;
-import com.aman.taskmanager.model.Priority;
-import com.aman.taskmanager.model.Task;
 
 import java.util.List;
 
@@ -14,9 +14,7 @@ public class Main {
 
     public static void main(String[] args) {
         System.out.println("=== Task Manager API ===");
-        System.out.println("Phase 0 setup complete.");
-        System.out.println("Welcome, Aman! Ready to learn.");
-        System.out.println();
+        System.out.println("Welcome, Aman! Ready to learn.\n");
 
         Task t1 = new Task(1L, "Install JDK and Maven");
         Task t2 = new Task(2L, "Set up Git and GitHub");
@@ -30,66 +28,36 @@ public class Main {
         System.out.println(t2);
         System.out.println(t3);
 
-        long completed = java.util.List.of(t1, t2, t3).stream()
+        long completed = List.of(t1, t2, t3).stream()
                 .filter(Task::isCompleted)
                 .count();
 
-        System.out.println();
-        System.out.printf("Progress: %d of 3 tasks completed.%n", completed);
+        System.out.printf("%nProgress: %d of 3 tasks completed.%n", completed);
         System.out.println("t1 created at: " + t1.getCreatedAt());
+
+        // --- Overloading demo ---
         TaskFormatter fmt = new TaskFormatter();
-        System.out.println("--- Overloading demo ---");
+        System.out.println("\n--- Overloading demo ---");
         System.out.println(fmt.format(t1));
         System.out.println(fmt.format(t1, true));
         System.out.println(fmt.format(">>", t1));
         System.out.println(fmt.format(">>", t1, true));
 
-        // --- Polymorphism demo ---
-        System.out.println();
-        System.out.println("--- Polymorphism demo ---");
+        // --- Reference vs object demo ---
+        System.out.println("\n--- Reference vs object ---");
+        Notifier singleNotifier = new LoggingNotifier();
+        singleNotifier.notifyTaskCompleted(t3);
 
-        Notifier consoleN = new ConsoleNotifier();
-        Notifier loggingN = new LoggingNotifier();
-
-// Same method call, different behavior
-        consoleN.notifyTaskCompleted(t1);
-        loggingN.notifyTaskCompleted(t1);
-
-// Polymorphic collection — the real power
-        List<Notifier> notifiers = List.of(consoleN, loggingN);
-        for (Notifier n : notifiers) {
-            n.notifyTaskCompleted(t2);
-        }
-
-// Show the identity through getName()
-        for (Notifier n : notifiers) {
-            System.out.println("Notifier: " + n.getName());
-        }
-
-        // --- Reference vs object demonstration ---
-        System.out.println();
-        System.out.println("--- Reference vs object ---");
-
-        Notifier n = new LoggingNotifier();   // reference = Notifier (interface), object = LoggingNotifier
-        n.notifyTaskCompleted(t3);            // Which implementation runs? (LoggingNotifier's)
-
-// Try calling a method that ONLY LoggingNotifier has (none here — but suppose)
-// n.someLoggingOnlyMethod();  // ← would NOT compile — Notifier doesn't know it
-
-        // Compile-time: compiler sees 'n' as Notifier → only Notifier's methods allowed
-// Runtime: JVM sees 'n' as LoggingNotifier → its notifyTaskCompleted runs
-// Rule: compile against reference, run against object
-
-        List<Notifier> allNotifiers = List.of(
-                new ConsoleNotifier(),
-                new LoggingNotifier(),
+        System.out.println("\n--- Default method demo ---");
+        List<Notifier> notifiers = List.of(
+                Notifier.console(),
+                Notifier.logging(),
                 new EmailNotifierStub()
         );
 
-        for (Notifier  notifier : allNotifiers) {
-            notifier.notifyTaskCompleted(t3);
-        }// Added EmailNotifierStub — loop logic didn't change at all.
-// That's polymorphism: extension without modification (Open-Closed Principle preview).
+        for (Notifier notifier : notifiers) {
+            notifier.notifyTaskCreated(t3);
+        }
 
     }
 }

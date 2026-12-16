@@ -13,4 +13,9 @@ public class ConsoleNotifier implements Notifier {
     public String getName() {
         return "Console";
     }
+    @Override
+    public void notifyTaskCreated(Task task) {
+        System.out.println("[ConsoleNotifier] ★ NEW TASK: " + task.getTitle()
+                + " (priority=" + task.getPriority() + ")");
+    }
 }

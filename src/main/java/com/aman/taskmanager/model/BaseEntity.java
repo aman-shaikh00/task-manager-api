@@ -1,9 +1,8 @@
 package com.aman.taskmanager.model;
 
-
 import java.time.Instant;
 
-public abstract class BaseEntity {
+public abstract class BaseEntity implements Identifiable {
 
     private final Long id;
     private final Instant createdAt;
@@ -14,6 +13,7 @@ public abstract class BaseEntity {
         this.createdAt = Instant.now();
     }
 
+    @Override
     public final Long getId() {
         return id;
     }
