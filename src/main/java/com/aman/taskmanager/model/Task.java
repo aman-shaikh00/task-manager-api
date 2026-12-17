@@ -1,17 +1,23 @@
 package com.aman.taskmanager.model;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
 public class Task extends BaseEntity {
 
     private String title;
     private boolean completed;
     private Priority priority;
+    private final List<Tag> tags = new ArrayList<>();   // ← COMPOSITION (has-a)
 
     public Task(Long id, String title) {
         this(id, title, Priority.MEDIUM);
     }
 
     public Task(Long id, String title, Priority priority) {
-        super(id);   // ← BaseEntity validates id, sets createdAt
+        super(id);
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("title must not be blank");
         }
@@ -45,12 +51,37 @@ public class Task extends BaseEntity {
         this.completed = true;
     }
 
+    // --- Tag management (COMPOSITION) ---
+
+    public void addTag(Tag tag) {
+        if (tag == null) throw new IllegalArgumentException("tag must not be null");
+        if (!tags.contains(tag)) {
+            tags.add(tag);
+        }
+    }
+
+    public void removeTag(Tag tag) {
+        tags.remove(tag);
+    }
+
+    public boolean hasTag(String tagName) {
+        return tags.stream().anyMatch(t -> t.getName().equalsIgnoreCase(tagName));
+    }
+
+    /**
+     * Returns an unmodifiable view — external code cannot mutate internals.
+     */
+    public List<Tag> getTags() {
+        return Collections.unmodifiableList(tags);
+    }
+
     @Override
     public String toString() {
         return "Task{id=" + getId()
                 + ", title='" + title + '\''
                 + ", priority=" + priority
                 + ", completed=" + completed
+                + ", tags=" + tags
                 + ", createdAt=" + getCreatedAt()
                 + '}';
     }

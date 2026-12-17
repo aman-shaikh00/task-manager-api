@@ -1,6 +1,7 @@
 package com.aman.taskmanager;
 
 import com.aman.taskmanager.model.Priority;
+import com.aman.taskmanager.model.Tag;
 import com.aman.taskmanager.model.Task;
 import com.aman.taskmanager.notification.ConsoleNotifier;
 import com.aman.taskmanager.notification.EmailNotifierStub;
@@ -58,6 +59,43 @@ public class Main {
         for (Notifier notifier : notifiers) {
             notifier.notifyTaskCreated(t3);
         }
+
+
+
+        // --- Composition demo ---
+        System.out.println();
+        System.out.println("--- Composition: Task has-a List<Tag> ---");
+
+        Task tagDemo = new Task(99L, "Prepare standup notes", Priority.HIGH);
+        tagDemo.addTag(new Tag("meeting"));
+        tagDemo.addTag(new Tag("MEETING"));   // ← same normalized name — duplicate ignored
+        tagDemo.addTag(new Tag("urgent"));
+
+        System.out.println("Task: " + tagDemo.getTitle());
+        System.out.println("Tags: " + tagDemo.getTags());
+        System.out.println("Has 'meeting'? " + tagDemo.hasTag("meeting"));
+        System.out.println("Has 'urgent'?  " + tagDemo.hasTag("URGENT"));
+
+// Try mutating the returned list — should be blocked by unmodifiableList
+        try {
+            tagDemo.getTags().add(new Tag("hack"));
+            System.out.println("PROBLEM: list was mutable!");
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Encapsulation works: cannot mutate getTags() directly");
+        }
+
+// Proper removal — use the API
+        tagDemo.removeTag(new Tag("urgent"));
+        System.out.println("After remove: " + tagDemo.getTags());
+
+
+        // Why inheritance could not solve this:
+// - If TaggedTask extended Task, we'd have to duplicate tag logic for every subclass
+// - RecurringTaggedTask extends TaggedTask — for combined features
+// - Adding "attachments" would mean adding yet another dimension
+// - With 4 features → up to 15 subclasses
+// - With composition: Task has-a List<Tag> AND has-a RecurrenceRule AND has-a List<Attachment>
+//   → always ONE Task class, flexible field additions
 
     }
 }
