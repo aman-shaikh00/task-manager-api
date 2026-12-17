@@ -170,3 +170,40 @@ final class, final method, LSP, Liskov Substitution Principle, composition, has-
 
 Tried inheritance for Tag + Recurrence — needed 4 subclasses for 3 combinations. Adding one more feature doubles the subclasses. This does not scale.
 
+
+
+
+## Day 9 — Phase 1, Module 1.4: Composition over Inheritance
+
+**Concepts:**
+- IS-A vs HAS-A relationship
+- Class explosion — n features → up to 2^n subclass combinations
+- Composition via fields + delegation
+- GoF "Favor composition over inheritance" — why (coupling, runtime flexibility, LSP safety)
+- Fragile base class problem
+- Strategy pattern preview — swap behavior at runtime
+- Value objects — immutable, equals/hashCode based on content (not identity)
+- When inheritance IS right — genuine IS-A + designed-for-subclassing + LSP holds
+
+**Built:**
+- `Tag` value object — `final` class, `equals`/`hashCode` on name, constructor validation + normalization
+- `Task` has-a `List<Tag>` — composition in action
+- `addTag`, `removeTag`, `hasTag` — encapsulated mutation via API
+- `getTags()` returns `unmodifiableList` — read-only external access
+- Class explosion demo: `TaggedTask`, `RecurringTask`, `TaggedRecurringTask` — built, ran, deleted
+- Verified: equals/hashCode working (MEETING == meeting deduped), removeTag matching, encapsulation blocking
+
+**Key insight:** `Task extends BaseEntity` is correct inheritance (IS-A). `Task has-a List<Tag>` is correct composition (HAS-A). Both live in the same class — no contradiction.
+
+**English recording:** `day-09-composition.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+composition, has-a relationship, is-a relationship, delegation, class explosion,
+fragile base class, value object, entity, immutable, unmodifiableList,
+equals/hashCode contract, GoF, favor composition over inheritance,
+strategy pattern, runtime flexibility
+
+**Next:** Module 1.5 — `Object` methods: `equals`, `hashCode`, `toString`.
