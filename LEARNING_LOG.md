@@ -167,3 +167,6 @@ superclass, subclass, constructor chaining, method overriding, covariant return 
 final class, final method, LSP, Liskov Substitution Principle, composition, has-a relationship
 
 **Next:** Module 1.2 — Polymorphism Deep Dive.
+
+Tried inheritance for Tag + Recurrence — needed 4 subclasses for 3 combinations. Adding one more feature doubles the subclasses. This does not scale.
+
