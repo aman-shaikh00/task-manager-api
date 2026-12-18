@@ -8,6 +8,10 @@ import com.aman.taskmanager.notification.EmailNotifierStub;
 import com.aman.taskmanager.notification.LoggingNotifier;
 import com.aman.taskmanager.notification.Notifier;
 import com.aman.taskmanager.util.TaskFormatter;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 import java.util.List;
 
@@ -96,6 +100,70 @@ public class Main {
 // - With 4 features → up to 15 subclasses
 // - With composition: Task has-a List<Tag> AND has-a RecurrenceRule AND has-a List<Attachment>
 //   → always ONE Task class, flexible field additions
+
+
+
+
+        System.out.println();
+        System.out.println("--- BUG DEMO: Task equality is broken ---");
+
+        Task a = new Task(1L, "Buy milk");
+        Task b = new Task(1L, "Buy milk");   // same id, same title
+
+        System.out.println("a.equals(b): " + a.equals(b));       // expected: true → we'll see false
+        System.out.println("a.hashCode() == b.hashCode(): " + (a.hashCode() == b.hashCode()));
+
+        Set<Task> taskSet = new HashSet<>();
+        taskSet.add(a);
+        taskSet.add(b);
+        System.out.println("HashSet size after adding 2 'equal' tasks: " + taskSet.size());
+
+        Map<Task, String> taskMap = new HashMap<>();
+        taskMap.put(a, "my-value");
+        System.out.println("taskMap.get(b) [should return 'my-value']: " + taskMap.get(b));
+
+
+
+
+
+
+        System.out.println();
+        System.out.println("--- Entity vs Value Object equality ---");
+
+// Value object equality — Tag (already implemented)
+        Tag tagA = new Tag("meeting");
+        Tag tagB = new Tag("meeting");
+        Tag tagC = new Tag("urgent");
+
+        System.out.println("Tag equality (value object):");
+        System.out.println("  tagA.equals(tagB): " + tagA.equals(tagB));   // true — same name
+        System.out.println("  tagA.equals(tagC): " + tagA.equals(tagC));   // false — different name
+
+// Entity equality — Task (id-based)
+        Task task1 = new Task(1L, "Buy milk");
+        Task task2 = new Task(1L, "Buy eggs");      // same id, different title
+        Task task3 = new Task(2L, "Buy milk");      // different id, same title
+
+        System.out.println("Task equality (entity):");
+        System.out.println("  task1.equals(task2): " + task1.equals(task2));   // true — same id
+        System.out.println("  task1.equals(task3): " + task1.equals(task3));   // false — different id
+
+// The insight:
+// Same ID, different title → SAME entity (Task)
+// Same title, different ID → DIFFERENT entity (Task)
+// Same name, both Tag → SAME value object
+
+        // Rule: Entity equality → id-based. Value object equality → content-based.
+// Task with id=1, title="x" == Task with id=1, title="y"  (same entity)
+// Task with id=1, title="x" != Task with id=2, title="x"  (different entities)
+// Tag("meeting") == Tag("meeting")                        (same value)
+
+
+        System.out.println();
+        System.out.println("--- toString demo ---");
+        System.out.println("Task: " + t1);              // invokes toString
+        System.out.println("Tag: " + new Tag("meeting"));
+        System.out.println("Priority: " + Priority.HIGH);   // enum has built-in toString
 
     }
 }
