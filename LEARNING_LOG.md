@@ -207,3 +207,43 @@ equals/hashCode contract, GoF, favor composition over inheritance,
 strategy pattern, runtime flexibility
 
 **Next:** Module 1.5 — `Object` methods: `equals`, `hashCode`, `toString`.
+
+
+
+
+
+
+
+## Day 10 — Phase 1, Module 1.5: Object methods (equals, hashCode, toString)
+
+**Concepts:**
+- Every class extends Object implicitly — 3 methods critical: equals, hashCode, toString
+- equals contract: reflexive, symmetric, transitive, consistent, null-safe
+- hashCode contract: equal objects → equal hashCodes (REQUIRED); consistent; unequal may collide
+- Overriding equals WITHOUT hashCode → silent HashMap/HashSet bugs (stored but not found)
+- Entity equality = id-based; value object equality = content-based (DDD)
+- Subclasses must NOT override entity equals — breaks symmetry
+- Objects.equals + Objects.hash — null-safe helpers; 31-based hash internally
+- toString: for debugging, not for security — never include passwords
+- Bad hashCode = correct but slow; missing hashCode = wrong silently
+
+**Built / Fixed:**
+- **Bug reproduced:** two Task(1L, "Buy milk") were not equal — HashSet stored both, HashMap.get returned null
+- **Fix:** `BaseEntity.equals` (id-based) + `hashCode` (Objects.hash(id)); Task inherits
+- Subclasses do NOT override equals — documented in Javadoc
+- Entity vs Value contrast verified: Task(1L, "x") == Task(1L, "y") [entity], Tag("meeting") == Tag("meeting") [value]
+- toString audited for Task + Tag; System.out.println uses toString implicitly
+- hashCode collision demo: 5000 items with constant hash = ~100x slower insert; correctness preserved
+
+**English recording:** `day-10-object-methods.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+equals contract, hashCode contract, reflexive, symmetric, transitive, null-safe,
+entity equality, value object equality, DDD, identity vs content,
+Objects.equals, Objects.hash, hash collision, bucket, silent bug,
+toString, JavaDoc, Hibernate, JPA
+
+**Next:** Module 1.6 — Collections Deep Dive (List, Set, Map).
