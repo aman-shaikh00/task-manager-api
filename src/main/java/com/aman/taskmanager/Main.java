@@ -8,12 +8,8 @@ import com.aman.taskmanager.notification.EmailNotifierStub;
 import com.aman.taskmanager.notification.LoggingNotifier;
 import com.aman.taskmanager.notification.Notifier;
 import com.aman.taskmanager.util.TaskFormatter;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
-import java.util.List;
+import java.util.*;
 
 public class Main {
 
@@ -164,6 +160,35 @@ public class Main {
         System.out.println("Task: " + t1);              // invokes toString
         System.out.println("Tag: " + new Tag("meeting"));
         System.out.println("Priority: " + Priority.HIGH);   // enum has built-in toString
+
+
+
+
+
+        System.out.println();
+        System.out.println("--- Benchmark: List vs Set lookup on 10,000 tags ---");
+
+        List<Tag> tagList = new ArrayList<>();
+        Set<Tag> tagSet = new HashSet<>();
+        for (int i = 0; i < 10_000; i++) {
+            Tag t = new Tag("tag-" + i);
+            tagList.add(t);
+            tagSet.add(t);
+        }
+
+        Tag target = new Tag("tag-9999");
+
+        long start = System.nanoTime();
+        boolean foundInList = tagList.contains(target);
+        long end = System.nanoTime();
+        System.out.printf("List.contains:  %6.3f ms  (found=%b)%n",
+                (end - start) / 1_000_000.0, foundInList);
+
+        start = System.nanoTime();
+        boolean foundInSet = tagSet.contains(target);
+        end = System.nanoTime();
+        System.out.printf("Set.contains:   %6.3f ms  (found=%b)%n",
+                (end - start) / 1_000_000.0, foundInSet);
 
     }
 }

@@ -247,3 +247,15 @@ Objects.equals, Objects.hash, hash collision, bucket, silent bug,
 toString, JavaDoc, Hibernate, JPA
 
 **Next:** Module 1.6 — Collections Deep Dive (List, Set, Map).
+
+
+
+Benchmarked List.contains vs Set.contains on 10,000 Tags. List was ~100× slower. Same correctness, but Set is O(1) vs List O(n).
+
+HashSet order is unpredictable — based on hashCode values. Even inserting the same order, iteration order can vary across JVM runs (though deterministic for a given set of hashes)
+
+LinkedHashSet preserves insertion order — reliable
+
+TreeSet (no comparator) = natural order — String implements Comparable (alphabetical)
+
+TreeSet (Comparator.reverseOrder()) = custom order — comparator wins

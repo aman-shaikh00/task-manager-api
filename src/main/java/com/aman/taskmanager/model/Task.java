@@ -5,12 +5,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 public class Task extends BaseEntity {
 
     private String title;
     private boolean completed;
     private Priority priority;
-    private final List<Tag> tags = new ArrayList<>();   // ← COMPOSITION (has-a)
+    private final Set<Tag> tags = new LinkedHashSet<>();
 
     public Task(Long id, String title) {
         this(id, title, Priority.MEDIUM);
@@ -55,9 +58,7 @@ public class Task extends BaseEntity {
 
     public void addTag(Tag tag) {
         if (tag == null) throw new IllegalArgumentException("tag must not be null");
-        if (!tags.contains(tag)) {
-            tags.add(tag);
-        }
+        tags.add(tag);      // Set handles deduplication automatically — returns false if duplicate
     }
 
     public void removeTag(Tag tag) {
@@ -71,8 +72,8 @@ public class Task extends BaseEntity {
     /**
      * Returns an unmodifiable view — external code cannot mutate internals.
      */
-    public List<Tag> getTags() {
-        return Collections.unmodifiableList(tags);
+    public Set<Tag> getTags() {
+        return Collections.unmodifiableSet(tags);
     }
 
     @Override
