@@ -259,3 +259,51 @@ LinkedHashSet preserves insertion order — reliable
 TreeSet (no comparator) = natural order — String implements Comparable (alphabetical)
 
 TreeSet (Comparator.reverseOrder()) = custom order — comparator wins
+
+
+
+
+
+
+## Day 11 — Phase 1, Module 1.6: Collections Deep Dive
+
+**Concepts:**
+- Collections hierarchy: Iterable → Collection → (List | Set | Queue); Map is separate, not a Collection
+- List vs Set vs Map — decision by 3 questions: index access? dedupe? key→value?
+- ArrayList: resizable array. get(i) O(1), add(end) amortized O(1), add(middle) O(n)
+- LinkedList: doubly-linked. get(i) O(n), addFirst/removeFirst O(1). Rarely preferred due to cache locality
+- HashSet: hash-based, no order, O(1) membership. Uses equals+hashCode
+- LinkedHashSet: insertion order, slightly slower than HashSet
+- TreeSet: sorted, O(log n). Requires Comparable or Comparator. Dedupe by compare==0, NOT equals!
+- HashMap: bucket array + linked-list/tree chain. Default 16, load 0.75, treeify at 8 per bucket
+- LinkedHashMap: insertion order OR access-order (LRU cache via `new LinkedHashMap<>(16, 0.75f, true)`)
+- TreeMap: sorted by key
+- Map methods: getOrDefault, putIfAbsent, computeIfAbsent, merge — **computeIfAbsent is king**
+- Defaults: List→ArrayList, Set→HashSet (or LinkedHashSet), Map→HashMap, Queue→ArrayDeque
+- Never use: Vector, Stack, Hashtable — legacy
+
+**Built:**
+- **Benchmarked** List.contains vs Set.contains on 10,000 Tags — List was ~100x slower
+- **Refactored Task.tags: List<Tag> → LinkedHashSet<Tag>**
+    - addTag simplified: Set.add() handles dedupe automatically
+    - getTags returns unmodifiable Set — external callers can't mutate
+- Demoed HashSet vs LinkedHashSet vs TreeSet ordering — all 3 side by side
+- TreeSet<Tag> with `Comparator.comparing(Tag::getName)` — alphabetical sort works
+- Map methods demo — grouping by first letter via computeIfAbsent
+- Playground deleted before commit
+
+**Key insight:** Tags are semantically a set — switching from List to Set wasn't just performance. It was **correctness** — no more manual dedupe; the invariant is enforced by the data structure.
+
+**English recording:** `day-11-collections.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+List, Set, Map, Queue, Collection, Iterable, ArrayList, LinkedList, HashSet,
+LinkedHashSet, TreeSet, HashMap, LinkedHashMap, TreeMap, ConcurrentHashMap,
+capacity, load factor, bucket, hash collision, treeification, amd-oritised,
+amortized, cache locality, natural ordering, Comparator, Comparable, LRU cache,
+computeIfAbsent, getOrDefault, putIfAbsent, merge, unmodifiableSet
+
+**Next:** Module 1.7 — HashMap Internals (deep dive into buckets, collisions, treeification).
