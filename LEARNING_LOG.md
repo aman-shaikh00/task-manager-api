@@ -307,3 +307,57 @@ amortized, cache locality, natural ordering, Comparator, Comparable, LRU cache,
 computeIfAbsent, getOrDefault, putIfAbsent, merge, unmodifiableSet
 
 **Next:** Module 1.7 — HashMap Internals (deep dive into buckets, collisions, treeification).
+
+
+
+
+
+
+
+
+
+
+## Day 12 — Phase 1, Module 1.7: HashMap Internals Deep Dive
+
+**Concepts:**
+- HashMap = bucket array + linked list chains (or red-black trees)
+- `hash(key) = key == null ? 0 : hashCode ^ (hashCode >>> 16)` — Java 8 bit-mixing
+- `index = hash & (capacity - 1)` — power-of-2 trick = modulo but faster
+- Collision → chain via linked list
+- Treeification: bucket ≥ 8 → red-black tree → O(n) → O(log n)
+- Resize at 75% load factor (capacity × 0.75) — double capacity, rehash all
+- Load factor trade-off: lower = faster, more memory; higher = slower, less memory
+- equals() picks key within bucket, hashCode() picks bucket — both required
+- Null key supported (one) → hash 0 → bucket 0
+- Null value supported → get returns null → use containsKey to disambiguate
+- Fail-fast iterators — ConcurrentModificationException on mutation during iteration
+- Default: capacity 16, load factor 0.75, treeify at 8, untreeify at 6
+
+**Built:**
+- **`SimpleMap<K, V>`** — ~150-line educational HashMap from scratch
+- All 7 test groups passing in `main()`
+- Bit-mixing hash, chaining, resize with rehash, null key support
+- Collision attack benchmark: SimpleMap ~20-50× slower than java.util.HashMap (no treeification)
+- This is the demo that proves WHY treeification exists
+
+**Interview readiness:**
+- Every HashMap interview question I can now answer with "I implemented it myself — here's the code"
+- Can draw the bucket array / chain structure on whiteboard
+- Can trace a put() and get() step by step
+- Can explain why power-of-2 capacity matters
+- Can explain load factor trade-offs
+- Can explain why treeification was added in Java 8
+
+**English recording:** `day-12-hashmap-internals.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+bucket, chaining, collision, hash function, bit-mixing, hash collision attack,
+load factor, threshold, resize, rehash, treeification, red-black tree,
+fail-fast iterator, ConcurrentModificationException, modCount,
+power-of-2 capacity, null key, containsKey disambiguation,
+amortized complexity, worst-case complexity
+
+**Next:** Module 1.8 — Java Records.
