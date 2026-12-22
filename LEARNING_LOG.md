@@ -361,3 +361,46 @@ power-of-2 capacity, null key, containsKey disambiguation,
 amortized complexity, worst-case complexity
 
 **Next:** Module 1.8 — Java Records.
+
+
+
+
+
+
+## Day 13 — Phase 1, Module 1.8: Java Records (Java 16+)
+
+**Concepts:**
+- Record = transparent immutable data carrier
+- Components declared in header — compiler generates constructor, accessors, equals, hashCode, toString
+- Accessor naming: `id()` not `getId()` — no get prefix (record is data, not JavaBean)
+- Compact constructor — validation/normalization without repeating params; compiler inserts field assignments
+- Records implicitly `final` — cannot be extended
+- Records implicitly extend `java.lang.Record` — cannot extend any other class (including BaseEntity)
+- Records CAN implement interfaces — interfaces contribute contract, not state
+- Records are ideal for value objects (DTOs, summaries) — content-based equality
+- Entities (Task) cannot be records — mutable state, id-based equality, extends BaseEntity
+- Older JavaBeans-style libraries (older JPA) may break — modern Spring Boot 3 + Jackson handle records fine
+- Records don't work with JPA entities — no-arg constructor + mutability needed
+
+**Built:**
+- `TaskSummary` record — id, title, priority, completed, tags
+- Compact constructor: validation (null id, blank title) + normalization (null priority → MEDIUM, null tags → empty Set)
+- `from(Task)` factory method
+- `implements Identifiable` — record can add `getId()` alongside `id()`
+- Verified in HashSet (dedupe by content) and HashMap (lookup by content)
+- Verified compact constructor rejection + normalization
+
+**Key insight:** `Task` (entity) and `TaskSummary` (record) live side by side — different equality semantics. Task: id-based. TaskSummary: content-based. Both correct because they're different types.
+
+**English recording:** `day-13-records.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+record, component, accessor, compact constructor, canonical constructor,
+data carrier, value object, immutability, transparency,
+JavaBean convention, no-arg constructor, `java.lang.Record`,
+implicitly final, subclassing, DTO, JavaPoet, boilerplate
+
+**Next:** Module 1.9 — Generics — `<T>`, wildcards, bounded types.
