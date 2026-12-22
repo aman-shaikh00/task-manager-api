@@ -1,13 +1,14 @@
 package com.aman.taskmanager;
 
-import com.aman.taskmanager.model.Priority;
-import com.aman.taskmanager.model.Tag;
-import com.aman.taskmanager.model.Task;
+import com.aman.taskmanager.model.*;
 import com.aman.taskmanager.notification.ConsoleNotifier;
 import com.aman.taskmanager.notification.EmailNotifierStub;
 import com.aman.taskmanager.notification.LoggingNotifier;
 import com.aman.taskmanager.notification.Notifier;
 import com.aman.taskmanager.util.TaskFormatter;
+
+import java.util.Set;
+
 
 import java.util.*;
 
@@ -189,6 +190,35 @@ public class Main {
         end = System.nanoTime();
         System.out.printf("Set.contains:   %6.3f ms  (found=%b)%n",
                 (end - start) / 1_000_000.0, foundInSet);
+
+
+
+        System.out.println("\n--- 1. Accessors & Content Equality ---");
+        TaskSummary s1 = TaskSummary.from(t1);
+        TaskSummary s2 = TaskSummary.from(t1);
+        System.out.println("toString(): " + s1);
+        System.out.println("Accessors: " + s1.id() + " | " + s1.title() + " | " + s1.priority());
+        System.out.println("Content equals: " + s1.equals(s2));
+
+        System.out.println("\n--- 2. Compact Constructor Validation ---");
+        try {
+            new TaskSummary(null, "Test", Priority.HIGH, false, Set.of());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Caught null id: " + e.getMessage());
+        }
+        TaskSummary normalized = new TaskSummary(99L, "Normalized", null, false, null);
+        System.out.println("Defaults applied: " + normalized.priority() + ", " + normalized.tags());
+
+        System.out.println("\n--- 3. Collections (HashSet & HashMap) ---");
+        Set<TaskSummary> set = new HashSet<>();
+        set.add(new TaskSummary(1L, "Buy milk", Priority.HIGH, false, Set.of()));
+        set.add(new TaskSummary(1L, "Buy milk", Priority.HIGH, false, Set.of()));
+        System.out.println("Set size (expected 1): " + set.size());
+
+        System.out.println("\n--- 4. Interface Polymorphism ---");
+        Identifiable ident = s1;
+        System.out.println("Via interface getId(): " + ident.getId());
+
 
     }
 }
