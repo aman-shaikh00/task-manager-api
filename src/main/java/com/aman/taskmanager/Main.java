@@ -6,6 +6,11 @@ import com.aman.taskmanager.notification.EmailNotifierStub;
 import com.aman.taskmanager.notification.LoggingNotifier;
 import com.aman.taskmanager.notification.Notifier;
 import com.aman.taskmanager.util.TaskFormatter;
+import com.aman.taskmanager.model.Pair;
+import com.aman.taskmanager.util.CollectionUtils;
+import java.util.ArrayList;
+import java.util.List;
+
 
 import java.util.Set;
 
@@ -218,6 +223,58 @@ public class Main {
         System.out.println("\n--- 4. Interface Polymorphism ---");
         Identifiable ident = s1;
         System.out.println("Via interface getId(): " + ident.getId());
+
+        // 1. Generic Pair<A, B> demo
+        System.out.println("\n--- Generic Pair<A, B> demo ---");
+        Pair<String, Integer> pair1 = Pair.of("hello", 42);
+        System.out.println("Pair1: " + pair1);
+        System.out.println("First:  " + pair1.first());
+        System.out.println("Second: " + pair1.second());
+
+        Pair<Long, Boolean> pair2 = new Pair<>(1L, true);
+        System.out.println("Pair2: " + pair2);
+
+        // 2. Generic method utility demo (filter & map)
+        System.out.println("\n--- Generic method utility demo ---");
+        List<String> words = List.of("alpha", "beta", "charlie", "delta");
+        List<String> longWords = CollectionUtils.filter(words, s -> s.length() > 5);
+        System.out.println("Filtered (length > 5): " + longWords);
+
+        List<Integer> lengths = CollectionUtils.map(words, String::length);
+        System.out.println("Mapped to lengths: " + lengths);
+
+        // 3. Bounded type parameters demo (max & sum)
+        System.out.println("\n--- Bounded type parameters ---");
+        List<Integer> ints = List.of(10, 20, 5, 50, 30);
+        List<Double> doubles = List.of(1.5, 2.5, 0.5, 10.0);
+
+        System.out.println("max of integers: " + CollectionUtils.max(ints));
+        System.out.println("max of doubles:  " + CollectionUtils.max(doubles));
+        System.out.println("sum of integers: " + CollectionUtils.sum(ints));
+        System.out.println("sum of doubles:  " + CollectionUtils.sum(doubles));
+
+        // 4. Wildcards + PECS demo (copy & sumWildcard)
+        System.out.println("\n--- Wildcards + PECS ---");
+        List<Integer> src = List.of(1, 2, 3);
+        List<Number> dest = new ArrayList<>();
+        CollectionUtils.copy(dest, src);
+        System.out.println("Copied Integer list into Number list: " + dest);
+
+        List<Double> doublesSrc = List.of(1.1, 2.2, 3.3);
+        List<Number> dest2 = new ArrayList<>();
+        CollectionUtils.copy(dest2, doublesSrc);
+        System.out.println("Copied Double list into Number list: " + dest2);
+
+        System.out.println("sumWildcard(Integer list): " + CollectionUtils.sumWildcard(src));
+        System.out.println("sumWildcard(Double list):  " + CollectionUtils.sumWildcard(doublesSrc));
+
+        // 5. Type erasure demo
+        System.out.println("\n--- Type erasure demo ---");
+        List<String> stringList = new ArrayList<>();
+        List<Integer> intList = new ArrayList<>();
+        System.out.println("stringList.getClass() == intList.getClass(): "
+                + (stringList.getClass() == intList.getClass()));
+
 
 
     }
