@@ -404,3 +404,51 @@ JavaBean convention, no-arg constructor, `java.lang.Record`,
 implicitly final, subclassing, DTO, JavaPoet, boilerplate
 
 **Next:** Module 1.9 — Generics — `<T>`, wildcards, bounded types.
+
+
+
+
+
+
+
+
+
+## Day 14 — Phase 1, Module 1.9: Generics
+
+**Concepts:**
+- Generics move type checking from runtime to compile time
+- Generic class: type parameters in header — `class Box<T>`, `class SimpleMap<K, V>`
+- Generic method: type parameter before return type — `<T> T identity(T x)`
+- Bounded type parameters: `<T extends Comparable<T>>`, `<T extends Number>` — restricts T so you can call type-specific methods
+- Wildcards: `?`, `? extends T`, `? super T` — unknown type with constraints
+- PECS: Producer Extends, Consumer Super
+  - `? extends T` — read only, can't add (except null)
+  - `? super T` — write only, reads return Object
+  - Use type param when T appears multiple times; use wildcard when it appears once
+- Type erasure: generics erased at compile time — `List<String>` becomes `List`
+  - No `new T()`, no `instanceof List<String>`, no generic array creation
+  - Reason: backward compatibility — generics didn't break existing bytecode
+- Raw types: use generic class without type params — disables type safety — never use
+- `@SuppressWarnings("unchecked")` — needed for generic array creation (SimpleMap's `new Node[]`)
+
+**Built:**
+- `Pair<A, B>` generic record — two type parameters, `first()` and `second()` accessors
+- `CollectionUtils` — generic `filter`, `map`, `max` (bounded), `sum` (bounded), `copy` (PECS), `sumWildcard` (wildcard)
+- Verified type erasure: `List<String>.getClass() == List<Integer>.getClass()` → true
+- Saw raw type ClassCastException — commented out
+
+**Key insight:** `SimpleMap<K, V>` was already generic — now I understand exactly what that means. `JpaRepository<Task, Long>` in Phase 3 will be readable immediately.
+
+**English recording:** `day-14-generics.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+generics, type parameter, type argument, type safety, compile-time check,
+generic class, generic method, bounded type parameter, upper bound,
+wildcard, `? extends`, `? super`, PECS, Producer Extends Consumer Super,
+type erasure, raw type, unchecked warning, `@SuppressWarnings`,
+covariant, contravariant, `Comparable`, `Number`, type inference
+
+**Next:** Module 1.10 — Exceptions — Checked vs Unchecked, Custom Exceptions.
