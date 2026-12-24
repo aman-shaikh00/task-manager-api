@@ -1,5 +1,6 @@
 package com.aman.taskmanager.model;
 
+import com.aman.taskmanager.exception.ValidationException;
 import java.util.Objects;
 
 /**
@@ -12,10 +13,10 @@ public final class Tag {
 
     public Tag(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("tag name must not be blank");
+            throw new ValidationException("tag name", "must not be blank");
         }
         if (name.length() > 30) {
-            throw new IllegalArgumentException("tag name too long (max 30 chars)");
+            throw new ValidationException("tag name", "too long (max 30 chars)");
         }
         this.name = name.trim().toLowerCase();
     }

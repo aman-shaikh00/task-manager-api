@@ -1,21 +1,26 @@
 package com.aman.taskmanager;
 
-import com.aman.taskmanager.model.*;
-import com.aman.taskmanager.notification.ConsoleNotifier;
+import com.aman.taskmanager.exception.BusinessException;
+import com.aman.taskmanager.exception.ResourceNotFoundException;
+import com.aman.taskmanager.exception.TaskManagerException;
+import com.aman.taskmanager.exception.ValidationException;
+import com.aman.taskmanager.model.Identifiable;
+import com.aman.taskmanager.model.Pair;
+import com.aman.taskmanager.model.Priority;
+import com.aman.taskmanager.model.Tag;
+import com.aman.taskmanager.model.Task;
+import com.aman.taskmanager.model.TaskSummary;
 import com.aman.taskmanager.notification.EmailNotifierStub;
 import com.aman.taskmanager.notification.LoggingNotifier;
 import com.aman.taskmanager.notification.Notifier;
-import com.aman.taskmanager.util.TaskFormatter;
-import com.aman.taskmanager.model.Pair;
 import com.aman.taskmanager.util.CollectionUtils;
+import com.aman.taskmanager.util.TaskFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-
-
+import java.util.Map;
 import java.util.Set;
-
-
-import java.util.*;
 
 public class Main {
 
@@ -66,8 +71,6 @@ public class Main {
             notifier.notifyTaskCreated(t3);
         }
 
-
-
         // --- Composition demo ---
         System.out.println();
         System.out.println("--- Composition: Task has-a List<Tag> ---");
@@ -82,7 +85,7 @@ public class Main {
         System.out.println("Has 'meeting'? " + tagDemo.hasTag("meeting"));
         System.out.println("Has 'urgent'?  " + tagDemo.hasTag("URGENT"));
 
-// Try mutating the returned list — should be blocked by unmodifiableList
+        // Try mutating the returned list — should be blocked by unmodifiableList
         try {
             tagDemo.getTags().add(new Tag("hack"));
             System.out.println("PROBLEM: list was mutable!");
@@ -90,21 +93,9 @@ public class Main {
             System.out.println("Encapsulation works: cannot mutate getTags() directly");
         }
 
-// Proper removal — use the API
+        // Proper removal — use the API
         tagDemo.removeTag(new Tag("urgent"));
         System.out.println("After remove: " + tagDemo.getTags());
-
-
-        // Why inheritance could not solve this:
-// - If TaggedTask extended Task, we'd have to duplicate tag logic for every subclass
-// - RecurringTaggedTask extends TaggedTask — for combined features
-// - Adding "attachments" would mean adding yet another dimension
-// - With 4 features → up to 15 subclasses
-// - With composition: Task has-a List<Tag> AND has-a RecurrenceRule AND has-a List<Attachment>
-//   → always ONE Task class, flexible field additions
-
-
-
 
         System.out.println();
         System.out.println("--- BUG DEMO: Task equality is broken ---");
@@ -124,15 +115,10 @@ public class Main {
         taskMap.put(a, "my-value");
         System.out.println("taskMap.get(b) [should return 'my-value']: " + taskMap.get(b));
 
-
-
-
-
-
         System.out.println();
         System.out.println("--- Entity vs Value Object equality ---");
 
-// Value object equality — Tag (already implemented)
+        // Value object equality — Tag (already implemented)
         Tag tagA = new Tag("meeting");
         Tag tagB = new Tag("meeting");
         Tag tagC = new Tag("urgent");
@@ -141,7 +127,7 @@ public class Main {
         System.out.println("  tagA.equals(tagB): " + tagA.equals(tagB));   // true — same name
         System.out.println("  tagA.equals(tagC): " + tagA.equals(tagC));   // false — different name
 
-// Entity equality — Task (id-based)
+        // Entity equality — Task (id-based)
         Task task1 = new Task(1L, "Buy milk");
         Task task2 = new Task(1L, "Buy eggs");      // same id, different title
         Task task3 = new Task(2L, "Buy milk");      // different id, same title
@@ -150,26 +136,11 @@ public class Main {
         System.out.println("  task1.equals(task2): " + task1.equals(task2));   // true — same id
         System.out.println("  task1.equals(task3): " + task1.equals(task3));   // false — different id
 
-// The insight:
-// Same ID, different title → SAME entity (Task)
-// Same title, different ID → DIFFERENT entity (Task)
-// Same name, both Tag → SAME value object
-
-        // Rule: Entity equality → id-based. Value object equality → content-based.
-// Task with id=1, title="x" == Task with id=1, title="y"  (same entity)
-// Task with id=1, title="x" != Task with id=2, title="x"  (different entities)
-// Tag("meeting") == Tag("meeting")                        (same value)
-
-
         System.out.println();
         System.out.println("--- toString demo ---");
         System.out.println("Task: " + t1);              // invokes toString
         System.out.println("Tag: " + new Tag("meeting"));
         System.out.println("Priority: " + Priority.HIGH);   // enum has built-in toString
-
-
-
-
 
         System.out.println();
         System.out.println("--- Benchmark: List vs Set lookup on 10,000 tags ---");
@@ -196,8 +167,6 @@ public class Main {
         System.out.printf("Set.contains:   %6.3f ms  (found=%b)%n",
                 (end - start) / 1_000_000.0, foundInSet);
 
-
-
         System.out.println("\n--- 1. Accessors & Content Equality ---");
         TaskSummary s1 = TaskSummary.from(t1);
         TaskSummary s2 = TaskSummary.from(t1);
@@ -208,7 +177,7 @@ public class Main {
         System.out.println("\n--- 2. Compact Constructor Validation ---");
         try {
             new TaskSummary(null, "Test", Priority.HIGH, false, Set.of());
-        } catch (IllegalArgumentException e) {
+        } catch (ValidationException e) {
             System.out.println("Caught null id: " + e.getMessage());
         }
         TaskSummary normalized = new TaskSummary(99L, "Normalized", null, false, null);
@@ -275,7 +244,64 @@ public class Main {
         System.out.println("stringList.getClass() == intList.getClass(): "
                 + (stringList.getClass() == intList.getClass()));
 
+        // --- Exception hierarchy + chaining ---
+        System.out.println();
+        System.out.println("--- Exception hierarchy + chaining ---");
 
+        // ValidationException — structured data
+        try {
+            new Task(1L, "   ");
+        } catch (ValidationException e) {
+            System.out.println("Validation failed:");
+            System.out.println("  message: " + e.getMessage());
+            System.out.println("  field:   " + e.getField());
+        }
 
+        // BusinessException — business rule violation
+        try {
+            Task t = new Task(99L, "Test task");
+            t.markCompleted();
+            t.markCompleted();   // second call → throws
+        } catch (BusinessException e) {
+            System.out.println("Business rule violated: " + e.getMessage());
+        }
+
+        // ResourceNotFoundException — structured data
+        try {
+            throw new ResourceNotFoundException("Task", 999L);
+        } catch (ResourceNotFoundException e) {
+            System.out.println("Resource not found:");
+            System.out.println("  message:      " + e.getMessage());
+            System.out.println("  resourceName: " + e.getResourceName());
+            System.out.println("  resourceId:   " + e.getResourceId());
+        }
+
+        // Hierarchy: catch the base — all 3 are TaskManagerException
+        try {
+            new Task(1L, "");   // throws ValidationException
+        } catch (TaskManagerException e) {
+            System.out.println("Caught via base class: " + e.getClass().getSimpleName());
+        }
+
+        // --- Exception chaining demo ---
+        System.out.println();
+        System.out.println("--- Exception chaining demo ---");
+
+        try {
+            loadConfigFromBadSource();
+        } catch (TaskManagerException e) {
+            System.out.println("Top-level message: " + e.getMessage());
+            System.out.println("Cause:             " + e.getCause().getMessage());
+            System.out.println("Cause class:       " + e.getCause().getClass().getSimpleName());
+        }
+    }
+
+    // Simulate a low-level failure that's wrapped in a domain exception
+    static void loadConfigFromBadSource() {
+        try {
+            throw new java.io.IOException("config.properties: permission denied");
+        } catch (java.io.IOException e) {
+            throw new TaskManagerException("Failed to load configuration", e);
+        }
     }
 }

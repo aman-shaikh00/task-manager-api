@@ -1,13 +1,11 @@
 package com.aman.taskmanager.model;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
+import com.aman.taskmanager.exception.BusinessException;
+import com.aman.taskmanager.exception.ValidationException;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
+
 public class Task extends BaseEntity {
 
     private String title;
@@ -21,12 +19,7 @@ public class Task extends BaseEntity {
 
     public Task(Long id, String title, Priority priority) {
         super(id);
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("title must not be blank");
-        }
-        if (title.length() > 200) {
-            throw new IllegalArgumentException("title too long (max 200 chars)");
-        }
+        validateTitle(title);
         this.title = title;
         this.completed = false;
         this.priority = (priority == null) ? Priority.MEDIUM : priority;
@@ -37,12 +30,7 @@ public class Task extends BaseEntity {
     public Priority getPriority() { return priority; }
 
     public void setTitle(String title) {
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("title must not be blank");
-        }
-        if (title.length() > 200) {
-            throw new IllegalArgumentException("title too long (max 200 chars)");
-        }
+        validateTitle(title);
         this.title = title;
     }
 
@@ -51,13 +39,16 @@ public class Task extends BaseEntity {
     }
 
     public void markCompleted() {
+        if (completed) {
+            throw new BusinessException("Task is already completed");
+        }
         this.completed = true;
     }
 
     // --- Tag management (COMPOSITION) ---
 
     public void addTag(Tag tag) {
-        if (tag == null) throw new IllegalArgumentException("tag must not be null");
+        if (tag == null) throw new ValidationException("tag", "must not be null");
         tags.add(tag);      // Set handles deduplication automatically — returns false if duplicate
     }
 
@@ -74,6 +65,15 @@ public class Task extends BaseEntity {
      */
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
+    }
+
+    private void validateTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new ValidationException("title", "must not be blank");
+        }
+        if (title.length() > 200) {
+            throw new ValidationException("title", "too long (max 200 chars)");
+        }
     }
 
     @Override

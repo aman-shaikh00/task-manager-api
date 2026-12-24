@@ -1,5 +1,6 @@
 package com.aman.taskmanager.model;
 
+import com.aman.taskmanager.exception.ValidationException;
 import java.time.Instant;
 import java.util.Objects;
 
@@ -9,7 +10,7 @@ public abstract class BaseEntity implements Identifiable {
     private final Instant createdAt;
 
     protected BaseEntity(Long id) {
-        if (id == null) throw new IllegalArgumentException("id must not be null");
+        if (id == null) throw new ValidationException("id", "must not be null");
         this.id = id;
         this.createdAt = Instant.now();
     }
