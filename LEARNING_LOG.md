@@ -452,3 +452,40 @@ type erasure, raw type, unchecked warning, `@SuppressWarnings`,
 covariant, contravariant, `Comparable`, `Number`, type inference
 
 **Next:** Module 1.10 — Exceptions — Checked vs Unchecked, Custom Exceptions.
+
+
+
+
+
+## What
+- Added base `TaskManagerException` (extends RuntimeException)
+- Added 3 domain subclasses:
+  - `ResourceNotFoundException` — carries resourceName + resourceId (maps to 404)
+  - `ValidationException` — carries field name (maps to 400)
+  - `BusinessException` — for rule violations (maps to 409)
+- Refactored all `IllegalArgumentException` usages in Task, BaseEntity, Tag, TaskSummary → ValidationException
+- `Task.markCompleted()` now guards against double-completion (BusinessException)
+- Added `Task.validateTitle()` private helper — logic no longer duplicated
+- Demonstrated try-with-resources via throwaway `ResourceHolder` (deleted)
+- Demonstrated exception chaining — wrapped IOException as cause of TaskManagerException
+- Documented 7 exception anti-patterns in learning log
+
+## Why
+- Domain exceptions communicate intent — `TaskNotFoundException` says more than `IllegalArgumentException("not found")`
+- Structured data in exceptions (field, resourceId) — useful for API responses in Phase 3
+- Unchecked (RuntimeException) — Spring @ExceptionHandler works seamlessly
+- Preserving cause — `new Exception(message, cause)` keeps full stack trace for debugging
+
+## How
+- Base class `TaskManagerException extends RuntimeException`
+- 3 subclasses with domain-specific fields + formatted messages
+- Task constructors/setters call `validateTitle()` which throws `ValidationException`
+- `markCompleted()` checks `if (completed) throw new BusinessException`
+- Exception chaining in demo — `new TaskManagerException(msg, originalIOException)`
+
+## Testing
+- `Main.main()` verified all 4 exception types caught with structured data
+- Hierarchical catch — `catch (TaskManagerException e)` catches ValidationException
+- `getField()`, `getResourceId()` return correct structured data
+- Chaining demo — `e.getCause()` returns original IOException
+- try-with-resources — close() runs even on exception; multiple resources close in reverse
