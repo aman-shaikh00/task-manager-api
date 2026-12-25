@@ -14,13 +14,16 @@ import com.aman.taskmanager.notification.EmailNotifierStub;
 import com.aman.taskmanager.notification.LoggingNotifier;
 import com.aman.taskmanager.notification.Notifier;
 import com.aman.taskmanager.util.CollectionUtils;
+import com.aman.taskmanager.util.TaskAnalytics;
 import com.aman.taskmanager.util.TaskFormatter;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public class Main {
 
@@ -294,6 +297,64 @@ public class Main {
             System.out.println("Cause:             " + e.getCause().getMessage());
             System.out.println("Cause class:       " + e.getCause().getClass().getSimpleName());
         }
+
+        // --- Streams API: TaskAnalytics ---
+        System.out.println("\n--- Streams API: TaskAnalytics ---");
+
+        Task st1 = new Task(101L, "Write docs", Priority.LOW);
+        Task st2 = new Task(102L, "Fix login bug", Priority.HIGH);
+        Task st3 = new Task(103L, "Code review", Priority.MEDIUM);
+        Task st4 = new Task(104L, "Deploy to AWS", Priority.HIGH);
+
+        st1.addTag(new Tag("docs"));
+        st1.addTag(new Tag("writing"));
+        st2.addTag(new Tag("bug"));
+        st4.addTag(new Tag("aws"));
+        st4.addTag(new Tag("deploy"));
+        st3.markCompleted();
+
+        List<Task> tasks = List.of(st1, st2, st3, st4);
+
+        System.out.println("All tasks: " + tasks);
+        System.out.println("\nHigh priority tasks:\n" + TaskAnalytics.filterByPriority(tasks, Priority.HIGH));
+        System.out.println("\nSummaries:\n" + TaskAnalytics.toSummaries(tasks));
+        System.out.println("\nGrouped by priority:\n" + TaskAnalytics.groupByPriority(tasks));
+        System.out.println("\nTitles by priority:\n" + TaskAnalytics.titlesByPriority(tasks));
+        System.out.println("\nPartitioned by completion:\n" + TaskAnalytics.partitionByCompletion(tasks));
+        System.out.println("\nCount by priority:\n" + TaskAnalytics.countByPriority(tasks));
+        System.out.println("\nTitles sorted:\n" + TaskAnalytics.titlesSorted(tasks));
+        System.out.println("\nTitles joined: " + TaskAnalytics.titlesJoined(tasks));
+        System.out.println("\nHighest priority task: " + TaskAnalytics.highestPriorityTask(tasks));
+        System.out.println("\nFind task containing 'bug': " + TaskAnalytics.findByTitleContains(tasks, "bug"));
+        System.out.println("\nTotal title length: " + TaskAnalytics.totalTitleLength(tasks));
+        System.out.println("Total title length (reduce): " + TaskAnalytics.totalTitleLengthReduce(tasks));
+        System.out.println("\nAny HIGH priority? " + TaskAnalytics.anyHighPriority(tasks));
+        System.out.println("\nID -> title map: " + TaskAnalytics.idToTitle(tasks));
+
+        // 1. Lazy Evaluation Demo
+        System.out.println("\n--- Lazy evaluation demo ---");
+        Stream<Task> lazyStream = tasks.stream()
+                .filter(t -> {
+                    System.out.println("Filtering: " + t.getTitle());
+                    return t.getPriority() == Priority.HIGH;
+                });
+        System.out.println("Pipeline built — no filtering yet");
+        long highCount = lazyStream.count(); // Terminal operation triggers execution
+        System.out.println("High priority count: " + highCount);
+
+        // 2. Short-Circuiting Demo
+        System.out.println("\n--- Short-circuit demo ---");
+        // anyMatch stops at first match — this is why streams are efficient
+        boolean found = tasks.stream()
+                .peek(t -> System.out.println("Checking: " + t.getTitle()))
+                .anyMatch(t -> t.getPriority() == Priority.HIGH);
+        System.out.println("Any HIGH found? " + found);
+
+        // 3. flatMap Demo
+        System.out.println("\n--- flatMap demo ---");
+        System.out.println("Each task's tags:");
+        tasks.forEach(t -> System.out.println("  " + t.getTitle() + " -> " + t.getTags()));
+        System.out.println("All tags flattened: " + TaskAnalytics.allTags(tasks));
     }
 
     // Simulate a low-level failure that's wrapped in a domain exception
