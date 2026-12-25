@@ -489,3 +489,54 @@ covariant, contravariant, `Comparable`, `Number`, type inference
 - `getField()`, `getResourceId()` return correct structured data
 - Chaining demo — `e.getCause()` returns original IOException
 - try-with-resources — close() runs even on exception; multiple resources close in reverse
+
+
+
+
+
+
+
+## Day 16 — Phase 1, Module 1.11: Streams API
+
+**Concepts:**
+- Stream = pipeline, not data structure; source → intermediate → terminal
+- Lazy evaluation: intermediate ops don't run until terminal op
+- Stream is single-use — after terminal, closed
+- filter (Predicate), map (Function), flatMap (nested flatten)
+- distinct, sorted(Comparator), limit, skip, peek (debug only)
+- collect + Collectors: toList, toSet, toMap, groupingBy, partitioningBy,
+  joining, counting, mapping downstream
+- reduce: fold to one value; with identity vs without (Optional)
+- Short-circuit: anyMatch, findFirst, limit
+- Primitive streams: mapToInt, sum, average — avoid boxing
+- Method references: Task::getTitle, TaskSummary::from
+- Parallel streams: caution — overhead, shared state issues
+- Streams vs Collections: storage vs computation; eager vs lazy; mutable vs immutable; reusable vs single-use
+
+**Built:**
+- `TaskAnalytics` utility — 14 methods using streams
+  - filter, map, flatMap, groupingBy, partitioningBy, joining, counting,
+    mapping downstream, reduce, anyMatch, findFirst, toMap
+- Main demos:
+  - Lazy evaluation (peek shows filter runs only on terminal)
+  - Short-circuit (anyMatch stops at first HIGH task)
+  - flatMap (all tags across all tasks)
+  - reduce (total title length)
+
+**Key insight:** `flatMap` turns `Stream<Set<Tag>>` into `Stream<Tag>`. Without it, you'd have nested loops. With it, one line.
+
+**English recording:** `day-16-streams.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+Stream, pipeline, source, intermediate operation, terminal operation,
+lazy evaluation, short-circuit, filter, map, flatMap, distinct, sorted,
+limit, skip, peek, collect, Collectors, toList, toSet, toMap, groupingBy,
+partitioningBy, joining, counting, mapping, reduce, identity,
+anyMatch, allMatch, noneMatch, findFirst, findAny, Optional,
+mapToInt, IntStream, boxing, method reference, parallel stream,
+single-use, eager vs lazy
+
+**Next:** Module 1.12 — Lambdas and Functional Interfaces.
