@@ -540,3 +540,65 @@ mapToInt, IntStream, boxing, method reference, parallel stream,
 single-use, eager vs lazy
 
 **Next:** Module 1.12 — Lambdas and Functional Interfaces.
+
+
+
+
+
+
+
+
+
+## Day 17 — Phase 1, Module 1.12: Lambdas & Functional Interfaces
+
+**Concepts:**
+- Functional interface = exactly one abstract method (default + static don't count)
+- `@FunctionalInterface` — compiler check
+- Lambda syntax: `(params) -> body` — 5 forms depending on params/body
+- 5 core functional interfaces:
+  - Function<T, R> — `R apply(T)` — transform
+  - Predicate<T> — `boolean test(T)` — test
+  - Consumer<T> — `void accept(T)` — side effect
+  - Supplier<T> — `T get()` — produce
+  - BiFunction<T, U, R> — `R apply(T, U)` — two inputs
+- Primitive specializations: IntFunction, ToIntFunction, IntPredicate, UnaryOperator, BinaryOperator
+- Method references — 4 types:
+  1. Static — `Integer::parseInt`
+  2. Instance on object — `System.out::println`
+  3. Instance on parameter — `Task::getTitle`
+  4. Constructor — `Task::new`
+- Effectively final rule — captured locals must not be reassigned
+- Lambda `this` = enclosing instance's this (unlike anonymous classes)
+- Composition: `Predicate.and/or/negate`, `Function.andThen/compose`
+- Lambdas enable Strategy, Factory, Template Method without classes
+- `invokedynamic` — lambdas under the hood, not anonymous classes
+
+**Built:**
+- `PriorityStrategy` — `@FunctionalInterface`, `calculate(Task)` + `combineWith` default
+- `TaskPriorityService` — applies strategies + Streams (`groupingBy(strategy::calculate)`)
+- Demo in `Main.java`:
+  - 5 core functional interfaces (Function/Predicate/Consumer/Supplier/BiFunction)
+  - 3 primitive specializations (ToIntFunction, UnaryOperator, BinaryOperator)
+  - 3 strategies as lambdas — keyword, length, always-high — **zero classes**
+  - `combineWith` — composes two strategies
+  - All 4 method reference types
+  - Effectively-final — compile error reproduced + fix (captured value)
+  - Predicate composition — named pieces readable
+
+**Key insight:** Strategy pattern used to need 3 classes (one per strategy). Now 3 lambdas. `combineWith` composes strategies. This is why functional interfaces exist — to make patterns lightweight.
+
+**English recording:** `day-17-lambdas.m4a`
+**Grammar fixes:**
+1. [wrong] → [corrected]
+2. [wrong] → [corrected]
+
+**New vocabulary:**
+lambda, functional interface, `@FunctionalInterface`,
+Function, Predicate, Consumer, Supplier, BiFunction,
+IntFunction, ToIntFunction, UnaryOperator, BinaryOperator,
+method reference, static method ref, instance method ref, constructor ref,
+effectively final, closure, lexical scope, `this` in lambda,
+composition, andThen, compose, and/or/negate,
+Strategy pattern, `invokedynamic`
+
+**Next:** Module 1.13 — `Optional` — when and when NOT to use.
