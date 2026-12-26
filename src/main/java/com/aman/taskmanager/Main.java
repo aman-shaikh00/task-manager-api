@@ -13,6 +13,8 @@ import com.aman.taskmanager.model.TaskSummary;
 import com.aman.taskmanager.notification.EmailNotifierStub;
 import com.aman.taskmanager.notification.LoggingNotifier;
 import com.aman.taskmanager.notification.Notifier;
+import com.aman.taskmanager.strategy.PriorityStrategy;
+import com.aman.taskmanager.strategy.TaskPriorityService;
 import com.aman.taskmanager.util.CollectionUtils;
 import com.aman.taskmanager.util.TaskAnalytics;
 import com.aman.taskmanager.util.TaskFormatter;
@@ -23,6 +25,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.BinaryOperator;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
 public class Main {
@@ -355,6 +365,141 @@ public class Main {
         System.out.println("Each task's tags:");
         tasks.forEach(t -> System.out.println("  " + t.getTitle() + " -> " + t.getTags()));
         System.out.println("All tags flattened: " + TaskAnalytics.allTags(tasks));
+
+        // =========================================================================
+        // MODULE 1.12: LAMBDAS & FUNCTIONAL INTERFACES
+        // =========================================================================
+
+        // --- Task 3: 5 Core Functional Interfaces + Primitives ---
+        System.out.println();
+        System.out.println("--- Functional interfaces: 5 core types ---");
+
+        Task ft1 = new Task(201L, "URGENT: fix crash", Priority.LOW);
+        Task ft2 = new Task(202L, "Update readme", Priority.LOW);
+        Task ft3 = new Task(203L, "Long description of this task to test the length strategy", Priority.MEDIUM);
+        List<Task> fTasks = List.of(ft1, ft2, ft3);
+
+        // 1. Function<T, R> — transform T to R
+        Function<Task, String> toTitle = Task::getTitle;
+        System.out.println("Function<Task, String> — title of ft1: " + toTitle.apply(ft1));
+
+        // 2. Predicate<T> — test T, return boolean
+        Predicate<Task> isIncomplete = t -> !t.isCompleted();
+        System.out.println("Predicate<Task> — ft1 incomplete? " + isIncomplete.test(ft1));
+
+        // 3. Consumer<T> — side effect on T
+        Consumer<Task> printTitle = t -> System.out.println("  Consumer: " + t.getTitle());
+        printTitle.accept(ft1);
+
+        // 4. Supplier<T> — produce a T
+        Supplier<Task> defaultTask = () -> new Task(999L, "Default task");
+        System.out.println("Supplier<Task> — default task: " + defaultTask.get());
+
+        // 5. BiFunction<T, U, R> — two inputs -> R
+        BiFunction<Long, String, Task> taskFactory = (id, title) -> new Task(id, title);
+        System.out.println("BiFunction<Long, String, Task> — new: " + taskFactory.apply(300L, "From BiFunction"));
+
+        // Primitive specializations
+        ToIntFunction<Task> titleLength = t -> t.getTitle().length();
+        System.out.println("ToIntFunction<Task> — title length: " + titleLength.applyAsInt(ft1));
+
+        UnaryOperator<String> exclaim = s -> s + "!";
+        System.out.println("UnaryOperator<String> — " + exclaim.apply("hello"));
+
+        BinaryOperator<Integer> add = Integer::sum;
+        System.out.println("BinaryOperator<Integer> — 5 + 7 = " + add.apply(5, 7));
+
+        // --- Task 4: Strategy Pattern via Lambdas ---
+        System.out.println();
+        System.out.println("--- Strategy pattern via lambdas ---");
+
+        TaskPriorityService service = new TaskPriorityService();
+
+        PriorityStrategy keywordStrategy = t ->
+                t.getTitle().toUpperCase().contains("URGENT") ? Priority.HIGH : Priority.MEDIUM;
+
+        PriorityStrategy lengthStrategy = t ->
+                t.getTitle().length() > 30 ? Priority.HIGH : Priority.LOW;
+
+        PriorityStrategy alwaysHigh = t -> Priority.HIGH;
+
+        System.out.println("Keyword strategy:");
+        fTasks.forEach(t -> System.out.println("  " + t.getTitle()
+                + " -> " + service.apply(t, keywordStrategy)));
+
+        System.out.println("Length strategy:");
+        fTasks.forEach(t -> System.out.println("  " + t.getTitle()
+                + " -> " + service.apply(t, lengthStrategy)));
+
+        System.out.println("Always high strategy:");
+        fTasks.forEach(t -> System.out.println("  " + t.getTitle()
+                + " -> " + service.apply(t, alwaysHigh)));
+
+        PriorityStrategy combined = keywordStrategy.combineWith(lengthStrategy);
+        System.out.println("Combined strategy (higher wins):");
+        fTasks.forEach(t -> System.out.println("  " + t.getTitle()
+                + " -> " + service.apply(t, combined)));
+
+        // --- Task 5: Method References — All 4 Types ---
+        System.out.println();
+        System.out.println("--- Method references: 4 types ---");
+
+        // Type 1: Static method
+        Function<String, Integer> parser = Integer::parseInt;
+        System.out.println("Type 1 static:       Integer::parseInt(\"42\") = " + parser.apply("42"));
+
+        // Type 2: Instance method on specific object
+        Consumer<String> printer = System.out::println;
+        System.out.println("Type 2 instance-obj: System.out::println");
+        printer.accept("  — printed via System.out::println");
+
+        // Type 3: Instance method on parameter
+        Function<Task, String> titleExtractor = Task::getTitle;
+        System.out.println("Type 3 instance-param: Task::getTitle = " + titleExtractor.apply(ft1));
+
+        // Type 4: Constructor
+        BiFunction<Long, String, Task> taskConstructor = Task::new;
+        System.out.println("Type 4 constructor:  Task::new = " + taskConstructor.apply(400L, "Built via constructor ref"));
+
+        // Type 1 bonus: Static factory method reference
+        Function<Task, TaskSummary> toSummary = TaskSummary::from;
+        System.out.println("Static factory ref:  TaskSummary::from = " + toSummary.apply(ft1));
+
+        // --- Task 6: Effectively Final — The Closure Rule ---
+        System.out.println();
+        System.out.println("--- Effectively final: the fix ---");
+
+        int counter = 0;
+        // Runnable broken = () -> System.out.println("Counter: " + counter); // Uncommenting causes compile error
+        int captured = counter;
+        Runnable r = () -> System.out.println("Captured counter: " + captured);
+        counter++;
+        r.run();
+        System.out.println("counter is now: " + counter);
+
+        // --- Task 7: Predicate Composition ---
+        System.out.println();
+        System.out.println("--- Predicate composition ---");
+
+        Predicate<Task> isHigh = t -> t.getPriority() == Priority.HIGH;
+        Predicate<Task> hasUrgentKeyword = t -> t.getTitle().toUpperCase().contains("URGENT");
+
+        Predicate<Task> urgentIncomplete = isHigh.and(isIncomplete);
+        Predicate<Task> urgentOrIncomplete = isHigh.or(isIncomplete);
+        Predicate<Task> notHigh = isHigh.negate();
+        Predicate<Task> urgentViaKeywordOrPriority = hasUrgentKeyword.or(isHigh);
+
+        System.out.println("ft1 (LOW priority, incomplete, has 'URGENT'):");
+        System.out.println("  isHigh:                     " + isHigh.test(ft1));
+        System.out.println("  urgentIncomplete:           " + urgentIncomplete.test(ft1));
+        System.out.println("  urgentOrIncomplete:         " + urgentOrIncomplete.test(ft1));
+        System.out.println("  notHigh:                    " + notHigh.test(ft1));
+        System.out.println("  urgentViaKeywordOrPriority: " + urgentViaKeywordOrPriority.test(ft1));
+
+        Task ftHigh = new Task(204L, "Just a normal title", Priority.HIGH);
+        System.out.println("ftHigh (HIGH priority, no URGENT keyword):");
+        System.out.println("  isHigh:                     " + isHigh.test(ftHigh));
+        System.out.println("  urgentViaKeywordOrPriority: " + urgentViaKeywordOrPriority.test(ftHigh));
     }
 
     // Simulate a low-level failure that's wrapped in a domain exception
